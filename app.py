@@ -4,11 +4,14 @@ import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
 import seaborn as sns
+from pathlib import Path
 
 st.set_page_config(page_title="Hotel Booking Analytics", layout="wide")
 st.title("Hotel Booking Cancellation Predictor & Guest Segmentation")
 
-DB_PATH = "hotel_data.db"
+
+OUTPUT_DIR = Path("output")
+DB_PATH = OUTPUT_DIR / "hotel_data.db"
 
 
 @st.cache_data
@@ -29,8 +32,8 @@ def load_data():
 
 @st.cache_resource
 def load_models():
-    clf = joblib.load("cancellation_model.joblib")
-    cluster_summary = pd.read_csv("cluster_summary.csv")
+    clf = joblib.load(OUTPUT_DIR / "cancellation_model.joblib")
+    cluster_summary = pd.read_csv(OUTPUT_DIR / "cluster_summary.csv")
     return clf, cluster_summary
 
 

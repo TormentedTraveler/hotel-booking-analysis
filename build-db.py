@@ -6,7 +6,9 @@ from pathlib import Path
 
 DATA_DIR = Path("data")
 DATA_DIR.mkdir(exist_ok=True)
-DB_PATH = "hotel_data.db"
+OUTPUT_DIR = Path("output")
+OUTPUT_DIR.mkdir(exist_ok=True)
+DB_PATH = OUTPUT_DIR / "hotel_data.db"
 HOTEL_CSV = DATA_DIR / "hotel_bookings.csv"
 WEATHER_JSON = DATA_DIR / "portugal_weather_2015_2017.json"
 

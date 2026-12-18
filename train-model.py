@@ -11,8 +11,11 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, f1_score, classification_report, silhouette_score
 from sklearn.cluster import KMeans
+from pathlib import Path
 
-DB_PATH = "hotel_data.db"
+OUTPUT_DIR = Path("output")
+OUTPUT_DIR.mkdir(exist_ok=True)
+DB_PATH = OUTPUT_DIR / "hotel_data.db"
 
 # 1. Load joined data directly from SQLite using SQL
 conn = sqlite3.connect(DB_PATH)
@@ -87,7 +90,7 @@ print("\nRandom Forest Classification Report:")
 print(classification_report(y_test, y_rf, target_names=["Not Canceled", "Canceled"]))
 
 # Save the best model for Streamlit
-joblib.dump(rf_pipe, "cancellation_model.joblib")
+joblib.dump(rf_pipe, OUTPUT_DIR /"cancellation_model.joblib")
 print("Saved cancellation_model.joblib")
 
 # ==============================================================================
@@ -121,7 +124,7 @@ summary["count"] = df.groupby("cluster").size()
 print(summary)
 
 # Save clustering artifacts & summary
-joblib.dump(scaler_c, "cluster_scaler.joblib")
-joblib.dump(kmeans, "kmeans_model.joblib")
-summary.to_csv("cluster_summary.csv")
+joblib.dump(scaler_c, OUTPUT_DIR / "cluster_scaler.joblib")
+joblib.dump(kmeans, OUTPUT_DIR / "kmeans_model.joblib")
+summary.to_csv(OUTPUT_DIR / "cluster_summary.csv")
 print("Saved kmeans_model.joblib, cluster_scaler.joblib, and cluster_summary.csv")
