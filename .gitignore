@@ -14,14 +14,9 @@ env/
 
 # Large raw data & generated database
 data/
-*.db
-*.sqlite
-*.sqlite3
 
 # Trained ML models & generated artifacts
-*.joblib
 *.pkl
-cluster_summary.csv
 
 # Jupyter / IDE / OS files
 .ipynb_checkpoints/
