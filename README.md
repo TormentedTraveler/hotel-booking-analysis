@@ -2,6 +2,8 @@
 
 An end-to-end data system that collects real hotel booking and weather data, cleans and stores it in a normalized SQLite database, applies two data-mining tasks (Classification and Clustering), and presents the results in an interactive Streamlit dashboard.
 
+Streamlit demo is available at [Streamlit demo](https://hotel-booking-analysis-app.streamlit.app/)
+
 ---
 
 ## 1. Data Sources (2 Formats)
