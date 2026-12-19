@@ -17,7 +17,6 @@ data/
 *.db
 *.sqlite
 *.sqlite3
-output/
 
 # Trained ML models & generated artifacts
 *.joblib
