@@ -43,28 +43,91 @@ clf, cluster_summary = load_models()
 tab1, tab2, tab3 = st.tabs(["Overview & Weather", "Guest Clusters", "Cancellation Predictor"])
 
 with tab1:
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Total Bookings", f"{len(df):,}")
-    c2.metric("Overall Cancellation Rate", f"{df['is_canceled'].mean() * 100:.1f}%")
-    c3.metric("Average Daily Rate (ADR)", f"€{df['adr'].mean():.2f}")
+    st.subheader("Data Exploration & Weather Impact")
 
-    col_left, col_right = st.columns(2)
-    with col_left:
-        st.subheader("Cancellation Rate by Hotel")
-        fig, ax = plt.subplots()
-        sns.barplot(data=df, x="hotel_name", y="is_canceled", ax=ax, palette="Blues_d")
+    # 1. KPI Metrics
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Total Bookings", f"{len(df):,}")
+    col2.metric("Overall Cancellation Rate", f"{df['is_canceled'].mean() * 100:.1f}%")
+    col3.metric("Avg. Daily Rate (ADR)", f"€{df['adr'].mean():.2f}")
+
+    st.divider()
+
+    # 2. Row 1: Hotel Comparison & Weather Impact
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown("**Cancellation Rate by Hotel**")
+        fig, ax = plt.subplots(figsize=(5, 3.2))
+        sns.barplot(data=df, x="hotel_name", y="is_canceled", ax=ax, palette="Set2", errorbar=None)
         ax.set_ylabel("Cancellation Rate")
         ax.set_xlabel("")
+        ax.set_ylim(0, 0.5)
         st.pyplot(fig)
 
-    with col_right:
-        st.subheader("Rainy vs. Dry Day Cancellation Rate")
-        df["weather_type"] = df["precipitation"].fillna(0).apply(lambda x: "Rainy (>1mm)" if x > 1 else "Dry")
-        fig, ax = plt.subplots()
-        sns.barplot(data=df, x="weather_type", y="is_canceled", ax=ax, palette="Set2")
+    with c2:
+        st.markdown("**Rainy (>1mm) vs. Dry Day Cancellations**")
+        df["is_rainy"] = df["precipitation"].apply(lambda x: "Rainy (>1mm)" if x > 1 else "Dry (≤1mm)")
+        fig, ax = plt.subplots(figsize=(5, 3.2))
+        sns.barplot(data=df, x="is_rainy", y="is_canceled", ax=ax, palette="Blues", errorbar=None)
         ax.set_ylabel("Cancellation Rate")
         ax.set_xlabel("")
+        ax.set_ylim(0, 0.5)
         st.pyplot(fig)
+
+    # 3. Row 2: Lead Time Distribution & Market Segment
+    c3, c4 = st.columns(2)
+    with c3:
+        st.markdown("**Lead Time Distribution (Canceled vs. Not Canceled)**")
+        fig, ax = plt.subplots(figsize=(5, 3.2))
+        sns.histplot(
+            data=df,
+            x="lead_time",
+            hue="is_canceled",
+            bins=30,
+            element="step",
+            stat="density",
+            common_norm=False,
+            palette={0: "#4CAF50", 1: "#F44336"},
+            ax=ax,
+        )
+        ax.set_xlabel("Lead Time (days)")
+        ax.set_ylabel("Density")
+        ax.legend(title="Status", labels=["Canceled", "Not Canceled"])
+        st.pyplot(fig)
+
+    with c4:
+        st.markdown("**Cancellation Rate by Market Segment**")
+        seg_order = df.groupby("market_segment")["is_canceled"].mean().sort_values(ascending=False).index
+        fig, ax = plt.subplots(figsize=(5, 3.2))
+        sns.barplot(
+            data=df,
+            x="is_canceled",
+            y="market_segment",
+            order=seg_order,
+            palette="viridis",
+            errorbar=None,
+            ax=ax,
+        )
+        ax.set_xlabel("Cancellation Rate")
+        ax.set_ylabel("")
+        st.pyplot(fig)
+
+    # 4. Row 3: Price (ADR) Distribution
+    st.markdown("**Average Daily Rate (ADR) Distribution (Capped at €400 for Readability)**")
+    fig, ax = plt.subplots(figsize=(10, 3))
+    sns.boxplot(
+        data=df[df["adr"] <= 400],
+        x="hotel_name",
+        y="adr",
+        hue="is_canceled",
+        palette={0: "#4CAF50", 1: "#F44336"},
+        ax=ax,
+    )
+    ax.set_xlabel("")
+    ax.set_ylabel("ADR (€)")
+    handles, _ = ax.get_legend_handles_labels()
+    ax.legend(handles=handles, title="Status", labels=["Not Canceled", "Canceled"])
+    st.pyplot(fig)
 
 with tab2:
     st.subheader("K-Means Guest Profiles (k = 3)")
